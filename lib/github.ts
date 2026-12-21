@@ -92,15 +92,27 @@ export async function snapshot(
       tree(sha),
       commits[index + 1] ? tree(commits[index + 1].sha) : Promise.resolve([]),
     ]);
-    const chosen = all
-      .filter((e) => e.size <= 100000)
-      .sort((a, b) => rank(a.path) - rank(b.path))
-      .slice(0, limit);
+    const chosen: Entry[] = [];
+    const skipped = new Map<string, string[]>();
+    function skip(reason: string, path: string) {
+      if (!skipped.has(reason)) skipped.set(reason, []);
+      skipped.get(reason)!.push(path);
+    }
+    let remaining = 8_000_000;
+    for (const entry of all.sort((a, b) => rank(a.path) - rank(b.path))) {
+      if (entry.size > 1_000_000) skip("Over 1 MB per file", entry.path);
+      else if (chosen.length >= limit) skip("80-file limit", entry.path);
+      else if (entry.size > remaining) skip("8 MB total limit", entry.path);
+      else {
+        chosen.push(entry);
+        remaining -= entry.size;
+      }
+    }
     function rank(p: string) {
       return (/^src\//.test(p) ? 0 : 50) + p.split("/").length;
     }
     if (!chosen.length)
-      throw Error("No eligible source files found (100 KB per file).");
+      throw Error(all.length ? "All supported files exceed 1 MB each." : "No supported source files found.");
     const files: Record<string, string> = Object.create(null);
     const queue = chosen.slice();
     let failure = "";
@@ -119,6 +131,7 @@ export async function snapshot(
             files[file.path] = await (await github(url)).text();
           } catch (e) {
             failure = (e as Error).message;
+            skip("Download failed", file.path);
           }
         }
       }),
@@ -130,12 +143,13 @@ export async function snapshot(
     );
     if (!Object.keys(ordered).length)
       throw Error(failure || "Unable to retrieve source files.");
-    if (Object.keys(ordered).length < all.length)
-      warnings.push(
-        "Partial map of " +
-          all.length +
-          " eligible paths. Size, file count or download limits applied.",
-      );
+    if (skipped.size) {
+      warnings.push(`Mapped ${Object.keys(ordered).length} of ${all.length} files.`);
+      for (const [reason, paths] of skipped) {
+        const more = paths.length > 2 ? ` and ${paths.length - 2} more` : "";
+        warnings.push(`${reason} (${paths.length}): ${paths.slice(0, 2).join(", ")}${more}.`);
+      }
+    }
     const changes: Record<string, string> = {};
     const old = new Map(previous.map((e) => [e.path, e.sha]));
     const current = new Set(all.map((e) => e.path));

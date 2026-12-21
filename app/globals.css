@@ -427,6 +427,9 @@ footer {
   }
 }
 [role="alert"] {
+  overflow-wrap: anywhere;
+  max-height: 25%;
+  overflow-y: auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
