@@ -6,7 +6,9 @@ export const analyze = createAnalyzer(Parser, async (name) => {
   await (init ??= Parser.init());
   return Parser.Language.load(
     path.join(
-      path.dirname(require.resolve("tree-sitter-wasms/package.json")),
+      process.env.NEXT_RUNTIME === "nodejs"
+        ? path.join(process.cwd(), "node_modules", "tree-sitter-wasms")
+        : path.dirname(require.resolve("tree-sitter-wasms/package.json")),
       "out",
       "tree-sitter-" + name + ".wasm",
     ),

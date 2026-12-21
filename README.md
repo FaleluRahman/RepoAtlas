@@ -1,56 +1,88 @@
 # RepoAtlas
 
-Explore how files in a public JavaScript or TypeScript project fit together. Follow imports, find modules that call one another, and save a diagram of a specific commit.
+[**Open the live explorer**](https://falelurahman.github.io/RepoAtlas/) · [Download the CLI](https://github.com/FaleluRahman/RepoAtlas/releases/latest) · [Contribute](CONTRIBUTING.md)
 
-![RepoAtlas showing the storefront demo, file explorer and revision timeline](preview.png)
+[![Build and deploy](https://github.com/FaleluRahman/RepoAtlas/actions/workflows/ci.yml/badge.svg)](https://github.com/FaleluRahman/RepoAtlas/actions/workflows/ci.yml)
+[![Architecture](https://github.com/FaleluRahman/RepoAtlas/actions/workflows/atlas.yml/badge.svg)](https://github.com/FaleluRahman/RepoAtlas/actions/workflows/atlas.yml)
+[![MIT](https://img.shields.io/badge/license-MIT-6544db)](LICENSE)
 
-## Quick start
+Explore dependencies in **JavaScript, TypeScript, Python, Go, Rust, Java and C++**. Generate diagrams in GitHub Actions, inspect a local checkout offline, or compare snapshots of a public repository in your browser.
 
-Use Node.js 22 or 24 with npm. In the directory containing package.json, run
+![The storefront demo with file explorer, architecture graph and revision history](preview.png)
+
+## Explore a public repository
+
+Open the [demo](https://falelurahman.github.io/RepoAtlas/), paste `FaleluRahman/RepoAtlas` and choose **Analyze**. Select a file to see incoming and outgoing links. Arrows point toward dependencies. Choose a commit in the footer to see what changed, then export an SVG for your README.
+
+The Pages site downloads source directly from GitHub and parses it in your browser. It needs no sign-in or API key. The bundled storefront demo works without contacting GitHub.
+
+## Generate a diagram on every push
+
+Save this as `.github/workflows/architecture.yml` in your project.
+
+```yaml
+name: Map my project
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  map:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: FaleluRahman/RepoAtlas@v1.1.0
+        id: atlas
+        with:
+          mode: imports
+          artifact: repoatlas
+```
+
+Open the workflow run and download **repoatlas** from Artifacts. Each run creates a fresh SVG without committing to your branch. Subsequent steps can read `${{ steps.atlas.outputs.diagram }}`. Use `mode: calls` for inferred call edges. Give each invocation a unique artifact name if using the action multiple times in one run.
+
+## Run the CLI locally
+
+With Node.js 22 and npm, install the release tarball once. Run these commands from the project you want to inspect.
+
+```sh
+npm install -g https://github.com/FaleluRahman/RepoAtlas/releases/download/v1.1.0/repoatlas-map-1.1.0.tgz
+repoatlas . --output architecture.svg
+repoatlas src --mode calls --output calls.svg
+repoatlas . --json > modules.json
+```
+
+The CLI reads local source without running it or uploading it. Choose a fresh output path each time. JSON contains file paths, line counts, imports and calls.
+
+## What the map covers
+
+| Language | Local dependencies |
+| --- | --- |
+| JavaScript and TypeScript | Relative imports, re-exports, literal require and dynamic import |
+| Python | Dotted and relative imports, aliases and package initializers |
+| Go | Imported packages matched by directory suffix, excluding test targets |
+| Rust | Simple mod and use declarations |
+| Java | Explicit class imports and basic wildcard imports |
+| C++ | Local include paths and unique header suffixes |
+
+Tree-sitter parses source syntax. Edges are estimates. Complex aliases, generated files, build flags, indirect calls and ambiguous names may lead to missing or inaccurate links. Calls work best for directly imported identifiers. C++ headers contribute include edges only. Diagrams do not capture runtime order.
+
+- The browser and Next.js API analyze up to 80 files per snapshot and ten recent commits. The CLI and Action process up to 250 files. Each file must be at most 100,000 bytes. Only loaded files can be linked.
+- History compares neighboring snapshots in GitHub's commit list. Merges can differ from first-parent diffs. Renames appear as additions and removals. The oldest snapshot has no comparison.
+- GitHub rate limits may temporarily interrupt imports. Use the CLI for larger projects, private checkouts or offline analysis.
+
+## Develop and deploy
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Open [localhost:3000](http://localhost:3000). No API key, database, or environment file is required. Stop the server with Ctrl+C.
+Open [localhost:3000](http://localhost:3000). The standard Next.js app uses its own Node.js route to retrieve and parse public source. Run `npm test` for fixtures, `npm run build` then `npm start` for production, and `npm run build:cli` to generate the npm package under cli/package.
 
-## Try it
+For GitHub Pages, `npm run build:pages` exports the browser version to out/ using /RepoAtlas as its base path. The deployment workflow runs after tests and builds succeed on main. For a different repository name, update the base path in next.config.mjs and lib/browser.ts.
 
-1. The included storefront demo runs without GitHub access. Click **checkout.ts** to see which modules depend on it. Click the canvas to clear the selection.
-2. Switch between **Imports** and **Calls**. Arrows run from the importing or calling file to its dependency. Pan by dragging the background. Zoom with the wheel or use the fit button.
-3. Pick an older commit in the footer. The demo has three sample snapshots. The oldest one predates mail and caching.
-4. Paste a public URL such as `https://github.com/sindresorhus/is` or enter `owner/repository`. Choose **Analyze**. Search for a path in the explorer, select a file, then follow **View source** to GitHub.
-5. Choose **Export SVG** for a vector diagram of the full current graph. Commit and view are included. Add the SVG to your repository and reference it in Markdown with `![Architecture](repoatlas-imports.svg)`.
-
-## How it works
-
-- **app/api/map/route.ts** requests up to ten recent default branch commits from GitHub. It compares file hashes with the next older snapshot in that list. On merge histories this may differ from a first-parent diff. The oldest displayed commit has no comparison. Renames appear as a removal and an addition.
-- **lib/graph.ts** parses downloaded text with Tree-sitter WebAssembly grammars. It resolves relative imports, re-exports, literal dynamic imports and common require expressions. Source files are never executed.
-- **lib/layout.ts** groups files into columns based on reachability, handles cycles, and builds the SVG. **app/page.tsx** renders the interactive React Flow canvas. **lib/demo.ts** supplies illustrative data for the offline demo.
-
-## Scope and limits
-
-The server reads up to 80 eligible files per snapshot, prioritizing src and shallow paths. Each file must be at most 100,000 bytes. It skips common build directories, dependencies, symlinks, .d.ts and .min.js files. A partial map warning indicates omitted files or a truncated tree. Only links between loaded files appear. External dependencies, workspace package names and tsconfig aliases are outside the resolver.
-
-Calls are static estimates at file level. RepoAtlas matches imported identifiers and simple member calls. Shadowing can produce false positives. Callbacks, JSX rendering, indirect dispatch and runtime order may be missing. Use this view to navigate code, not to measure execution.
-
-Live analysis needs access to api.github.com and raw.githubusercontent.com. GitHub limits unauthenticated requests by IP. If limited, wait before retrying or use the demo. Large repositories may load slowly. For a public deployment, add request throttling to protect the shared GitHub quota.
-
-## Development
-
-Run the parser and layout tests with `npm test`. For a local production run, stop the development server and use
-
-```sh
-npm run build
-npm start
-```
-
-The application uses the Next.js App Router and requires a Node.js server. A static GitHub Pages deployment cannot run the analysis endpoint.
-
-## Contributing
-
-Include a small example repository or source fixture for resolver changes and add a regression test in tests/graph.test.ts. Run the tests and production build before opening a pull request.
+See [contribution guidelines](CONTRIBUTING.md) and the [changelog](CHANGELOG.md).
 
 ## License
 
