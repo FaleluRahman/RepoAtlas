@@ -2,6 +2,17 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { analyze } from "../lib/graph";
 import { layout } from "../lib/layout";
+test("maps unambiguous @/ imports without confusing scoped packages", async () => {
+  const [entry] = await analyze({
+    "app/page.tsx": "import '@/data/students'; import '@/ui'; import '@/shared'; import '@org/lib';",
+    "data/students.ts": "",
+    "src/ui/index.tsx": "",
+    "shared.ts": "",
+    "src/shared.ts": "",
+    "lib.ts": "",
+  });
+  assert.deepEqual(entry.imports, ["data/students.ts", "src/ui/index.tsx"]);
+});
 test("resolves aliases, TS extension substitution, directory indexes and CommonJS", async () => {
   const files = await analyze({
     "app.tsx":

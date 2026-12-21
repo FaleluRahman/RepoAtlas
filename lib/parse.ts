@@ -27,8 +27,9 @@ export function createAnalyzer(
           function resolve(spec?: Parser.SyntaxNode | null) {
             if (spec?.type !== "string") return;
             const name = spec.text.slice(1, -1);
-            if (!name.startsWith(".")) return;
-            const base = relative(file, name);
+            const alias = name.startsWith("@/");
+            if (!alias && !name.startsWith(".")) return;
+            const base = alias ? name.slice(2) : relative(file, name);
             const stem = base.replace(/\.[cm]?jsx?$/, "");
             const candidates = [base];
             for (const prefix of [stem, base + "/index"]) {
@@ -44,7 +45,12 @@ export function createAnalyzer(
               ])
                 candidates.push(prefix + "." + ext);
             }
-            const target = candidates.find((p) => Object.hasOwn(files, p));
+            const rootMatch = candidates.find((p) => Object.hasOwn(files, p));
+            const srcMatch = alias
+              ? candidates.map((p) => "src/" + p).find((p) => Object.hasOwn(files, p))
+              : undefined;
+            if (rootMatch && srcMatch) return;
+            const target = rootMatch ?? srcMatch;
             if (target && target !== file) {
               imports.add(target);
               return target;

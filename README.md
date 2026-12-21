@@ -58,7 +58,7 @@ The CLI reads local source without running it or uploading it. Choose a fresh ou
 
 | Language | Local dependencies |
 | --- | --- |
-| JavaScript and TypeScript | Relative imports, re-exports, literal require and dynamic import |
+| JavaScript and TypeScript | Relative imports, re-exports, literal require, dynamic import and unambiguous `@/` paths under the root or src |
 | Python | Dotted and relative imports, aliases and package initializers |
 | Go | Imported packages matched by directory suffix, excluding test targets |
 | Rust | Simple mod and use declarations |
