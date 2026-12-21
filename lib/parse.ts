@@ -1,16 +1,17 @@
-import type Parser from "web-tree-sitter";
+import type { Parser, Language, Node } from "web-tree-sitter";
 import type { Module } from "./model";
-import { language, dependencies, relative } from "./languages";
+import { language, dependencies, relative, indexPaths } from "./languages";
 export function createAnalyzer(
   ParserClass: typeof Parser,
-  load: (name: string) => Promise<Parser.Language>,
+  load: (name: string) => Promise<Language>,
 ) {
-  const grammars = new Map<string, Promise<Parser.Language>>();
+  const grammars = new Map<string, Promise<Language>>();
   return async function analyze(
     files: Record<string, string>,
   ): Promise<Module[]> {
     const paths = Object.keys(files);
-    const languages = new Map<string, Parser.Language>();
+    const index = indexPaths(paths);
+    const languages = new Map<string, Language>();
     for (const name of new Set(paths.map(language))) {
       if (!grammars.has(name)) grammars.set(name, load(name));
       languages.set(name, await grammars.get(name)!);
@@ -20,11 +21,12 @@ export function createAnalyzer(
       return Object.entries(files).map(([file, source]) => {
         parser.setLanguage(languages.get(language(file))!);
         const tree = parser.parse(source);
+        if (!tree) throw Error("Unable to parse " + file);
         try {
           const imports = new Set<string>(),
             calls = new Set<string>();
           const bindings = new Map<string, string>();
-          function resolve(spec?: Parser.SyntaxNode | null) {
+          function resolve(spec?: Node | null) {
             if (spec?.type !== "string") return;
             const name = spec.text.slice(1, -1);
             const alias = name.startsWith("@/");
@@ -47,7 +49,9 @@ export function createAnalyzer(
             }
             const rootMatch = candidates.find((p) => Object.hasOwn(files, p));
             const srcMatch = alias
-              ? candidates.map((p) => "src/" + p).find((p) => Object.hasOwn(files, p))
+              ? candidates
+                  .map((p) => "src/" + p)
+                  .find((p) => Object.hasOwn(files, p))
               : undefined;
             if (rootMatch && srcMatch) return;
             const target = rootMatch ?? srcMatch;
@@ -57,7 +61,8 @@ export function createAnalyzer(
             }
           }
           const root = tree.rootNode;
-          dependencies(file, root, paths, imports, bindings);
+          if (!/\.[cm]?[jt]sx?$/i.test(file))
+            dependencies(file, root, index, imports, bindings);
           for (const node of root.namedChildren) {
             if (
               node.type !== "import_statement" &&

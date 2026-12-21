@@ -110,7 +110,11 @@ export async function snapshot(
       return (/^src\//.test(p) ? 0 : 50) + p.split("/").length;
     }
     if (!chosen.length)
-      throw Error(all.length ? "All supported files exceed 1 MB each." : "No supported source files found.");
+      throw Error(
+        all.length
+          ? "All supported files exceed 1 MB each."
+          : "No supported source files found.",
+      );
     const files: Record<string, string> = Object.create(null);
     let nextFile = 0;
     let failure = "";
@@ -142,10 +146,14 @@ export async function snapshot(
     if (!Object.keys(ordered).length)
       throw Error(failure || "Unable to retrieve source files.");
     if (skipped.size) {
-      warnings.push(`Mapped ${Object.keys(ordered).length} of ${all.length} files.`);
+      warnings.push(
+        `Mapped ${Object.keys(ordered).length} of ${all.length} files.`,
+      );
       for (const [reason, paths] of skipped) {
         const more = paths.length > 2 ? ` and ${paths.length - 2} more` : "";
-        warnings.push(`${reason} (${paths.length}): ${paths.slice(0, 2).join(", ")}${more}.`);
+        warnings.push(
+          `${reason} (${paths.length}): ${paths.slice(0, 2).join(", ")}${more}.`,
+        );
       }
     }
     const changes: Record<string, string> = {};

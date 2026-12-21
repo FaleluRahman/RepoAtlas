@@ -1,21 +1,13 @@
-import type Parser from "web-tree-sitter";
 import { createAnalyzer } from "./parse";
 import { snapshot } from "./github";
 const base = "/RepoAtlas/parser/";
 async function start() {
-  await new Promise<void>((ok, fail) => {
-    const script = document.createElement("script");
-    script.src = base + "tree-sitter.js";
-    script.onload = () => ok();
-    script.onerror = () =>
-      fail(Error("Parser failed to load. Reload to retry."));
-    document.head.appendChild(script);
-  });
-  const TreeSitter = (window as unknown as { TreeSitter: typeof Parser })
-    .TreeSitter;
-  await TreeSitter.init({ locateFile: (file: string) => base + file });
-  return createAnalyzer(TreeSitter, (name) =>
-    TreeSitter.Language.load(base + "tree-sitter-" + name + ".wasm"),
+  const { Parser, Language }: typeof import("web-tree-sitter") = await import(
+    /* webpackIgnore: true */ base + "web-tree-sitter.js"
+  );
+  await Parser.init({ locateFile: (file: string) => base + file });
+  return createAnalyzer(Parser, (name) =>
+    Language.load(base + "tree-sitter-" + name + ".wasm"),
   );
 }
 let ready: ReturnType<typeof start> | undefined;

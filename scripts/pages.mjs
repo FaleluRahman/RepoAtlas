@@ -2,7 +2,7 @@ import { mkdirSync, copyFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 const dest = "public/parser/";
 mkdirSync(dest, { recursive: true });
-for (const file of ["tree-sitter.js", "tree-sitter.wasm"])
+for (const file of ["web-tree-sitter.js", "web-tree-sitter.wasm"])
   copyFileSync("node_modules/web-tree-sitter/" + file, dest + file);
 for (const name of [
   "typescript",

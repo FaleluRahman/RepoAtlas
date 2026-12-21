@@ -1,6 +1,6 @@
 {
   "name": "repoatlas",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "license": "MIT",
   "scripts": {
@@ -13,20 +13,20 @@
     "atlas": "tsx cli/index.ts"
   },
   "dependencies": {
+    "@xyflow/react": "13.1.0",
+    "lucide-react": "1.94.0",
     "next": "^16.0.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
-    "@xyflow/react": "^12.9.0",
-    "lucide-react": "^0.545.0",
-    "web-tree-sitter": "0.20.8",
-    "tree-sitter-wasms": "0.1.13"
+    "tree-sitter-wasms": "npm:@repomix/tree-sitter-wasms@0.1.19",
+    "web-tree-sitter": "0.27.3"
   },
   "devDependencies": {
-    "typescript": "^5.9.3",
-    "@types/node": "^22",
+    "@types/node": "26.6.12",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "esbuild": "0.28.2",
     "tsx": "^4",
-    "esbuild": "0.28.2"
+    "typescript": "7.1.2"
   }
 }

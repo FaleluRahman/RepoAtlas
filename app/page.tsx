@@ -80,43 +80,50 @@ function Explorer() {
   const flow = useReactFlow();
   const commit = map.commits[map.index];
   const items = useMemo(() => layout(map.modules, mode), [map, mode]);
-  const current = items.find((m) => m.path === selected);
-  const incoming = items.filter((m) => m[mode].includes(selected));
-  const related = new Set([
-    selected,
-    ...(current?.[mode] ?? []),
-    ...incoming.map((m) => m.path),
-  ]);
-  const edges = items.flatMap((m) =>
-    m[mode].map((target) => {
-      const hot = selected === m.path || selected === target;
-      const color = hot ? "#7152e6" : "#99a3bb";
-      return {
-        id: JSON.stringify([m.path, target]),
-        source: m.path,
-        target,
-        animated: hot || mode === "calls",
-        style: {
-          stroke: color,
-          strokeWidth: hot ? 2.4 : 1.6,
-          opacity: selected && !hot ? 0.22 : 1,
-        },
-        markerEnd: {
-          type: MarkerType.ArrowClosed,
-          color,
-          width: 16,
-          height: 16,
-        },
-      };
-    }),
-  );
-  const nodes = items.map((m) => ({
-    id: m.path,
-    type: "card",
-    position: { x: m.x, y: m.y },
-    data: { item: m, change: map.changes[m.path], active: selected === m.path },
-    style: { opacity: selected && !related.has(m.path) ? 0.35 : 1 },
-  }));
+  const { current, incoming, edges, nodes } = useMemo(() => {
+    const current = items.find((m) => m.path === selected);
+    const incoming = items.filter((m) => m[mode].includes(selected));
+    const related = new Set([
+      selected,
+      ...(current?.[mode] ?? []),
+      ...incoming.map((m) => m.path),
+    ]);
+    const edges = items.flatMap((m) =>
+      m[mode].map((target) => {
+        const hot = selected === m.path || selected === target;
+        const color = hot ? "#7152e6" : "#99a3bb";
+        return {
+          id: JSON.stringify([m.path, target]),
+          source: m.path,
+          target,
+          animated: hot || mode === "calls",
+          style: {
+            stroke: color,
+            strokeWidth: hot ? 2.4 : 1.6,
+            opacity: selected && !hot ? 0.22 : 1,
+          },
+          markerEnd: {
+            type: MarkerType.ArrowClosed,
+            color,
+            width: 16,
+            height: 16,
+          },
+        };
+      }),
+    );
+    const nodes = items.map((m) => ({
+      id: m.path,
+      type: "card",
+      position: { x: m.x, y: m.y },
+      data: {
+        item: m,
+        change: map.changes[m.path],
+        active: selected === m.path,
+      },
+      style: { opacity: selected && !related.has(m.path) ? 0.35 : 1 },
+    }));
+    return { current, incoming, edges, nodes };
+  }, [items, selected, mode, map.changes]);
   const groups = new Map<string, typeof items>();
   for (const m of items) {
     if (!m.path.toLowerCase().includes(query.toLowerCase())) continue;

@@ -32,7 +32,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - uses: FaleluRahman/RepoAtlas@v1.1.0
+      - uses: FaleluRahman/RepoAtlas@v1.2.0
         id: atlas
         with:
           mode: imports
@@ -46,7 +46,7 @@ Open the workflow run and download **repoatlas** from Artifacts. Each run create
 With Node.js 22 and npm, install the release tarball once. Run these commands from the project you want to inspect.
 
 ```sh
-npm install -g https://github.com/FaleluRahman/RepoAtlas/releases/download/v1.1.0/repoatlas-map-1.1.0.tgz
+npm install -g https://github.com/FaleluRahman/RepoAtlas/releases/download/v1.2.0/repoatlas-map-1.2.0.tgz
 repoatlas . --output architecture.svg
 repoatlas src --mode calls --output calls.svg
 repoatlas . --json > modules.json
@@ -67,7 +67,7 @@ The CLI reads local source without running it or uploading it. Choose a fresh ou
 
 Tree-sitter parses source syntax. Edges are estimates. Complex aliases, generated files, build flags, indirect calls and ambiguous names may lead to missing or inaccurate links. Calls work best for directly imported identifiers. C++ headers contribute include edges only. Diagrams do not capture runtime order.
 
-- The browser and Next.js API have no fixed file count limit. Each snapshot can include up to 8 MB of source, with a maximum of 1 MB per file. The explorer shows up to ten recent commits. The CLI and Action process up to 250 files of 100 KB each. Only loaded files can be linked.
+- The browser and Next.js API have no fixed file count limit. Each snapshot can include up to 8 MB of source, with a maximum of 1 MB per file. The explorer shows up to ten recent commits. The CLI and Action have no fixed file count limit and process up to 32 MB total, 1 MB per file. Only loaded files can be linked.
 - History compares neighboring snapshots in GitHub's commit list. Merges can differ from first-parent diffs. Renames appear as additions and removals. The oldest snapshot has no comparison.
 - GitHub rate limits may temporarily interrupt imports. Use the CLI for larger projects, private checkouts or offline analysis.
 

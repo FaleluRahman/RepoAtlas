@@ -25,6 +25,7 @@ async function main(args: string[]) {
   if (mode !== "imports" && mode !== "calls") throw Error(help);
   root = resolve(root || ".");
   const files: Record<string, string> = Object.create(null);
+  let remaining = 32_000_000;
   let omitted = 0,
     count = 0;
   async function walk(dir: string) {
@@ -49,10 +50,12 @@ async function main(args: string[]) {
           await walk(file + "/");
       } else if (e.isFile() && supported(file)) {
         const path = resolve(root, file);
-        if (count >= 250 || (await stat(path)).size > 100000) {
+        const { size } = await stat(path);
+        if (size > 1_000_000 || size > remaining) {
           omitted++;
           continue;
         }
+        remaining -= size;
         files[file] = await readFile(path, "utf8");
         count++;
       }
@@ -65,7 +68,9 @@ async function main(args: string[]) {
     ? JSON.stringify(graph, null, 2)
     : renderSVG(basename(root), layout(graph, mode), mode);
   if (omitted)
-    console.error("Skipped " + omitted + " files due to size or count limits.");
+    console.error(
+      "Skipped " + omitted + " files due to file or total size limits.",
+    );
   if (!output && json) return console.log(content);
   const dest = output || "architecture.svg";
   await writeFile(dest, content, { flag: "wx" });
