@@ -121,7 +121,8 @@ function Explorer() {
   for (const m of items) {
     if (!m.path.toLowerCase().includes(query.toLowerCase())) continue;
     const dir = folder(m.path);
-    groups.set(dir, [...(groups.get(dir) ?? []), m]);
+    if (!groups.has(dir)) groups.set(dir, []);
+    groups.get(dir)!.push(m);
   }
   function focus(id: string) {
     select(id);
@@ -336,7 +337,7 @@ function Explorer() {
               onPaneClick={() => select("")}
               fitView
               fitViewOptions={{ padding: 0.14, maxZoom: 1.15 }}
-              minZoom={0.025}
+              minZoom={Math.min(0.025, 1 / items.length)}
               maxZoom={2.5}
             >
               <Background gap={19} color="#c8ccdc" size={1.2} />

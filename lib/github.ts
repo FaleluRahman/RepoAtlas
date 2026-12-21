@@ -13,7 +13,6 @@ type Revision = {
   sha: string;
   commit: { message: string; committer: { date: string } };
 };
-const limit = 80;
 
 async function github(url: string) {
   const res = await fetch(url, {
@@ -101,7 +100,6 @@ export async function snapshot(
     let remaining = 8_000_000;
     for (const entry of all.sort((a, b) => rank(a.path) - rank(b.path))) {
       if (entry.size > 1_000_000) skip("Over 1 MB per file", entry.path);
-      else if (chosen.length >= limit) skip("80-file limit", entry.path);
       else if (entry.size > remaining) skip("8 MB total limit", entry.path);
       else {
         chosen.push(entry);
@@ -114,12 +112,12 @@ export async function snapshot(
     if (!chosen.length)
       throw Error(all.length ? "All supported files exceed 1 MB each." : "No supported source files found.");
     const files: Record<string, string> = Object.create(null);
-    const queue = chosen.slice();
+    let nextFile = 0;
     let failure = "";
     await Promise.all(
       Array.from({ length: 6 }, async () => {
-        while (queue.length) {
-          const file = queue.shift()!;
+        while (nextFile < chosen.length) {
+          const file = chosen[nextFile++];
           try {
             const url =
               "https://raw.githubusercontent.com/" +

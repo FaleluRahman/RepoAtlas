@@ -14,15 +14,23 @@ export function layout(files: Module[], mode: Mode) {
     columns.push(row);
     for (const m of row) pending.delete(m.path);
     const next = new Set(row.flatMap((m) => m[mode]));
-    row = files.filter((m) => pending.has(m.path) && next.has(m.path));
+    row = [];
+    for (const path of next) {
+      const target = pending.get(path);
+      if (target) row.push(target);
+    }
   }
-  const groups = [...new Set(files.map((m) => folder(m.path)))];
+  const groups = new Map<string, number>();
+  for (const m of files) {
+    const dir = folder(m.path);
+    if (!groups.has(dir)) groups.set(dir, groups.size);
+  }
   return columns.flatMap((col, i) =>
     col.map((m, j) => ({
       ...m,
       x: i * 266,
       y: (j - (col.length - 1) / 2) * 128,
-      color: colors[groups.indexOf(folder(m.path)) % colors.length],
+      color: colors[groups.get(folder(m.path))! % colors.length],
     })),
   );
 }
@@ -37,10 +45,11 @@ export function renderSVG(
   const min = Math.min(...items.map((m) => m.y)) - 90;
   const w = Math.max(...items.map((m) => m.x)) + 264,
     h = Math.max(...items.map((m) => m.y)) + 124 - min;
+  const byPath = new Map(items.map((m) => [m.path, m]));
   const lines = items
     .flatMap((a) =>
       a[mode].map((p) => {
-        const b = items.find((m) => m.path === p);
+        const b = byPath.get(p);
         if (!b) return "";
         const x = a.x + 192,
           y = a.y + 38,
