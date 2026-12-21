@@ -145,9 +145,11 @@ function Explorer() {
     setBusy(true);
     setError("");
     try {
-      const result = await fetch(
-        "/api/map?" + new URLSearchParams({ repo, index: String(i), anchor }),
-      );
+      const params = new URLSearchParams({ repo, index: String(i), anchor });
+      const result =
+        process.env.NEXT_PUBLIC_PAGES === "1"
+          ? await (await import("../lib/browser")).loadMap(params)
+          : await fetch("/api/map?" + params);
       const data = await result.json();
       if (!result.ok) throw Error(data.error);
       show(data, false);

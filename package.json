@@ -1,13 +1,16 @@
 {
   "name": "repoatlas",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "license": "MIT",
   "scripts": {
     "dev": "next dev --webpack",
     "build": "next build --webpack",
     "start": "next start",
-    "test": "tsx --test tests/graph.test.ts"
+    "test": "tsx --test tests/graph.test.ts tests/languages.test.ts",
+    "build:pages": "node scripts/pages.mjs",
+    "build:cli": "node scripts/cli.mjs",
+    "atlas": "tsx cli/index.ts"
   },
   "dependencies": {
     "next": "^16.0.0",
@@ -23,6 +26,7 @@
     "@types/node": "^22",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "tsx": "^4"
+    "tsx": "^4",
+    "esbuild": "0.28.2"
   }
 }

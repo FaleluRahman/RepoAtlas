@@ -1,0 +1,13 @@
+name: Suggest an improvement
+description: Describe a workflow or language pattern RepoAtlas could support
+body:
+  - type: textarea
+    id: usecase
+    attributes:
+      label: What are you trying to do?
+    validations:
+      required: true
+  - type: textarea
+    id: sample
+    attributes:
+      label: Example input and desired output

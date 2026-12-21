@@ -27,7 +27,7 @@ export function layout(files: Module[], mode: Mode) {
   );
 }
 
-export function download(
+export function renderSVG(
   title: string,
   items: ReturnType<typeof layout>,
   mode: Mode,
@@ -110,6 +110,14 @@ export function download(
     lines +
     boxes +
     "</svg>";
+  return svg;
+}
+export function download(
+  title: string,
+  items: ReturnType<typeof layout>,
+  mode: Mode,
+) {
+  const svg = renderSVG(title, items, mode);
   const link = document.createElement("a");
   link.href = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
   link.download = "repoatlas-" + mode + ".svg";

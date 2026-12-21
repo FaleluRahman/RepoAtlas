@@ -1,0 +1,20 @@
+name: Report a bug
+description: Report a missing edge, incorrect diagram or other reproducible problem
+body:
+  - type: textarea
+    id: example
+    attributes:
+      label: Reproduction steps
+      description: Include a public repository and commit or a tiny source fixture. Remove secrets.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Expected and observed results
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: Browser, Node version or Action version
