@@ -33,6 +33,7 @@ import {
 import { demo } from "../lib/demo";
 import type { Snapshot } from "../lib/model";
 import { layout, folder, download, type Mode } from "../lib/layout";
+import { affectedModules } from "../lib/impact";
 
 type CardData = {
   item: ReturnType<typeof layout>[number];
@@ -80,6 +81,10 @@ function Explorer() {
   const flow = useReactFlow();
   const commit = map.commits[map.index];
   const items = useMemo(() => layout(map.modules, mode), [map, mode]);
+  const affected = useMemo(
+    () => selected ? affectedModules(map.modules, selected, mode) : [],
+    [map.modules, selected, mode],
+  );
   const { current, incoming, edges, nodes } = useMemo(() => {
     const current = items.find((m) => m.path === selected);
     const incoming = items.filter((m) => m[mode].includes(selected));
@@ -384,6 +389,16 @@ function Explorer() {
                     View source <ExternalLink />
                   </a>
                 )}
+                <div className="impact">
+                  <h3>Change impact ({affected.length})</h3>
+                  <p>Modules that depend on this file through one or more {mode === "imports" ? "imports" : "calls"}.</p>
+                  {affected.length === 0 && <p>No dependent modules found in this map.</p>}
+                  {affected.map(([path, depth]) => (
+                    <button key={path} onClick={() => focus(path)}>
+                      {path} <span>{depth === 1 ? "Direct" : depth + " steps"}</span>
+                    </button>
+                  ))}
+                </div>
                 {[
                   [mode === "imports" ? "Imports" : "Calls", current[mode]],
                   [

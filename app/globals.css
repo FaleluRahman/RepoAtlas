@@ -370,6 +370,21 @@ nav button {
 .info div {
   margin-top: 20px;
 }
+.impact {
+  border-top: 1px solid var(--line);
+  padding-top: 2px;
+}
+.impact button {
+  width: 100%;
+  justify-content: space-between;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.impact button span {
+  flex-shrink: 0;
+  color: var(--muted);
+  font-size: 11px;
+}
 .close {
   float: right;
 }

@@ -12,7 +12,7 @@ Explore dependencies in **JavaScript, TypeScript, Python, Go, Rust, Java and C++
 
 ## Explore a public repository
 
-Open the [demo](https://falelurahman.github.io/RepoAtlas/), paste `FaleluRahman/RepoAtlas` and choose **Analyze**. Select a file to see incoming and outgoing links. Arrows point toward dependencies. Choose a commit in the footer to see what changed, then export an SVG for your README.
+Open the [demo](https://falelurahman.github.io/RepoAtlas/), paste `FaleluRahman/RepoAtlas` and choose **Analyze**. Select a file to see incoming and outgoing links. The **Change impact** section lists every module that depends on it, directly or through other files, with the shortest number of steps. Arrows point toward dependencies. Choose a commit in the footer to see what changed, then export an SVG for your README.
 
 The Pages site downloads source directly from GitHub and parses it in your browser. It needs no sign-in or API key. The bundled storefront demo works without contacting GitHub.
 

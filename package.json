@@ -7,7 +7,7 @@
     "dev": "next dev --webpack",
     "build": "next build --webpack",
     "start": "next start",
-    "test": "tsx --test tests/graph.test.ts tests/languages.test.ts",
+    "test": "tsx --test tests/graph.test.ts tests/languages.test.ts tests/impact.test.ts",
     "build:pages": "node scripts/pages.mjs",
     "build:cli": "node scripts/cli.mjs",
     "atlas": "tsx cli/index.ts"
