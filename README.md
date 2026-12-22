@@ -73,6 +73,12 @@ Tree-sitter parses source syntax. Edges are estimates. Complex aliases, generate
 
 ## Develop and deploy
 
+### Daily cloud maintenance
+
+The [daily workflow](.github/workflows/daily.yml) runs at 03:30 UTC (9:00 AM India time) on GitHub hosted runners, even when a laptop is off. It checks the dependency audit, tests, production and Pages builds, the CLI on 120 files, and the live demo. GitHub may delay scheduled workflows during busy periods.
+
+To enable a daily Codex feature proposal, add an OpenAI API key as the repository Actions secret `OPENAI_API_KEY`, then add the repository Actions variable `DAILY_CODEX_ENABLED` with value `true`. The Codex job starts only after maintenance passes. It opens a draft pull request with any changes for review. API usage is billed to the key's OpenAI project. The local Codex desktop schedule is separate and requires the laptop to be on.
+
 ```sh
 npm ci
 npm run dev
