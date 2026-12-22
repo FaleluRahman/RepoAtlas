@@ -1,4 +1,4 @@
-name: Daily maintenance and feature
+name: Daily maintenance
 
 on:
   schedule:
@@ -37,59 +37,3 @@ jobs:
           test "$(grep -o '<g transform=' "$RUNNER_TEMP/large-map.svg" | wc -l)" -eq 120
       - name: Check live demo
         run: curl --fail --location --silent --show-error --retry 3 https://falelurahman.github.io/RepoAtlas/ -o "$RUNNER_TEMP/live.html"
-
-  feature:
-    needs: maintenance
-    if: ${{ vars.DAILY_CODEX_ENABLED == 'true' }}
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - name: Implement one useful feature
-        uses: openai/codex-action@v1
-        with:
-          openai-api-key: ${{ secrets.OPENAI_API_KEY }}
-          permission-profile: ":workspace"
-          allow-bots: true
-          prompt: |
-            Add one small, useful RepoAtlas feature today. Review recent code and avoid duplicating existing features.
-            Work only in this repository. Do not change workflow files, lockfiles, credentials, or release metadata.
-            Add meaningful tests and document how to use the feature.
-            Run npm test, npm run build, npm run build:pages, and npm run build:cli.
-            Leave all changes in the working tree for review. Do not push or publish.
-      - name: Save proposed feature
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: daily-feature-${{ github.run_id }}
-          path: |
-            app/
-            lib/
-            cli/
-            tests/
-            README.md
-          if-no-files-found: warn
-      - name: Publish review branch
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          if [ -z "$(git status --porcelain -- app lib cli tests README.md)" ]; then
-            echo "Codex proposed no changes."
-            exit 0
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          branch="codex/daily-$(date -u +%Y%m%d)-${{ github.run_id }}"
-          git switch -c "$branch"
-          git add -- app lib cli tests README.md
-          git commit -m "Add daily RepoAtlas feature"
-          git -c credential.helper='!gh auth git-credential' push origin "$branch"
-          echo "Review branch: $branch" >> "$GITHUB_STEP_SUMMARY"

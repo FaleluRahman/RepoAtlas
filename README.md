@@ -77,7 +77,7 @@ Tree-sitter parses source syntax. Edges are estimates. Complex aliases, generate
 
 The [daily workflow](.github/workflows/daily.yml) runs at 03:30 UTC (9:00 AM India time) on GitHub hosted runners, even when a laptop is off. It checks the dependency audit, tests, production and Pages builds, the CLI on 120 files, and the live demo. GitHub may delay scheduled workflows during busy periods.
 
-To enable a daily Codex feature proposal, add an OpenAI API key as the repository Actions secret `OPENAI_API_KEY`, then add the repository Actions variable `DAILY_CODEX_ENABLED` with value `true`. The Codex job starts only after maintenance passes. It pushes any changes to a review branch named `codex/daily-...` and uploads an artifact. The branch name appears in the workflow summary. API usage is billed to the key's OpenAI project. The local Codex desktop schedule is separate and requires the laptop to be on.
+The hosted workflow uses no OpenAI API key. Daily Codex feature work runs through the local desktop automation when the laptop is awake and Codex is available. If the scheduled 9:00 AM run is missed while the laptop sleeps, Codex can catch up after wake. Check the Codex Scheduled panel for its run status.
 
 ```sh
 npm ci
